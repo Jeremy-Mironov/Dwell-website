@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Banner from '../../components/Banner.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CTA from '../../components/CTA.astro';
+import { projects, PROJECT_FILTER_CATEGORIES } from '../../data/projects';
+import { brand } from '../../config/brand';
+import { client } from '../../data/client';
+---
+
+<BaseLayout
+  title="Projects"
+  description={`Browse completed repair, installation, remodeling, and maintenance projects by ${brand.name} in Denver, CO and surrounding areas.`}
+>
+  <Header slot="header" />
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+  <section class="relative bg-primary py-16 sm:py-20 lg:py-24">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-primary-fg/60">
+          <li><a href="/" class="transition-colors hover:text-primary-fg">Home</a></li>
+          <li class="flex items-center gap-1.5">
+            <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            <span aria-current="page" class="text-primary-fg">Projects</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="max-w-3xl">
+        <span class="mb-4 inline-block rounded-full bg-accent/20 px-4 py-1.5 text-topper font-bold uppercase tracking-widest text-accent">
+          Our Work
+        </span>
+        <h1 class="font-heading text-h1 font-bold uppercase text-primary-fg">
+          Completed Projects in Denver & Surrounding Areas
+        </h1>
+        <p class="mt-4 max-w-2xl text-lead text-primary-fg/80 leading-relaxed">
+          Browse repairs, installations, remodels, inspections, and maintenance work completed for homeowners across the Denver area.
+        </p>
+        <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+          <a
+            href="/contact"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-accent px-8 py-3 text-base font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Get a Free Estimate
+          </a>
+          <a
+            href="/services"
+            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border-2 border-primary-fg/30 px-8 py-3 text-base font-bold text-primary-fg transition-colors hover:border-primary-fg hover:bg-primary-fg/10"
+          >
+            View Services
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FILTERS + GRID ════════════════════════════════════════════════════ -->
+  <section class="bg-background py-section">
+    <div class="mx-auto max-w-site px-4 sm:px-6">
+
+      <!-- Filter tabs -->
+      <div class="mb-10" role="group" aria-label="Filter projects by category">
+        <div class="flex flex-wrap gap-2">
+          {PROJECT_FILTER_CATEGORIES.map((cat, i) => (
+            <button
+              data-filter={cat.value}
+              data-active={i === 0 ? 'true' : 'false'}
+              class="rounded-full border border-border px-4 py-2 text-sm font-semibold text-text-muted transition-colors
+                     hover:border-primary hover:text-primary
+                     data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-fg"
+              type="button"
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Project grid -->
+      <ul id="projects-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {projects.map((project) => (
+          <li
+            data-project-card
+            data-tags={project.filterTags.join(' ')}
+            class="flex"
+          >
+            <ProjectCard
+              title={project.title}
+              slug={project.slug}
+              serviceCategory={project.serviceCategory}
+              industry={project.industry}
+              shortDescription={project.shortDescription}
+              mainImage={project.mainImage}
+              resultHighlight={project.resultHighlight}
+              location={project.location}
+              year={project.year}
+            />
+          </li>
+        ))}
+      </ul>
+
+      <!-- Empty state (shown by JS when no results) -->
+      <p id="no-results" class="hidden py-16 text-center text-text-muted">
+        No projects found for this category yet. <a href="/contact" class="text-primary underline">Start a project</a> with us.
+      </p>
+
+    </div>
+  </section>
+
+  <CTA
+    title="Ready to Get Started?"
+    description="Contact us today for a free estimate. We'll review your project, explain your options, and give you a clear price before any work begins."
+    buttonText="Get a Free Estimate"
+    buttonHref="/contact"
+  />
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards   = document.querySelectorAll<HTMLElement>('[data-project-card]');
+  const noResults = document.getElementById('no-results');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter') ?? 'all';
+
+      // Update button active states
+      buttons.forEach((b) => b.setAttribute('data-active', b === btn ? 'true' : 'false'));
+
+      // Show / hide cards
+      let visible = 0;
+      cards.forEach((card) => {
+        const tags  = card.getAttribute('data-tags') ?? '';
+        const show  = filter === 'all' || tags.split(' ').includes(filter);
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      if (noResults) noResults.classList.toggle('hidden', visible > 0);
+    });
+  });
+</script>
